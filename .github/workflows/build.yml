@@ -1,0 +1,38 @@
+name: Build and publish kernel builder image
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Dockerfile.rust-bevy-builder'
+      - '.github/workflows/build.yml'
+  workflow_dispatch: {}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.rust-bevy-builder
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/rust-bevy-builder:latest
+            ghcr.io/${{ github.repository_owner }}/rust-bevy-builder:${{ github.sha }}
